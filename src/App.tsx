@@ -4,7 +4,6 @@ import Lobby from "./components/Lobby";
 import Leaderboard from "./components/Leaderboard";
 import { useSocket } from "./hooks/useSocket";
 import type { GameState, Player } from "./types/game";
-import "./App.css";
 
 const ROWS = 6;
 const COLS = 7;
@@ -97,6 +96,8 @@ const applyLocalMove = (current: GameState, col: number): GameState => {
 function App() {
   const [game, setGame] = useState<GameState>(createInitialGame);
   const [joined, setJoined] = useState(false);
+  const shellClasses =
+    "relative min-h-screen overflow-hidden bg-[radial-gradient(circle_at_12%_15%,rgba(241,91,181,0.35),transparent_28%),radial-gradient(circle_at_86%_84%,rgba(0,187,249,0.3),transparent_36%),linear-gradient(160deg,#f8edff_0%,#e3f2fd_45%,#e6fffa_100%)] px-3 pb-7 pt-5 font-[Manrope] text-slate-900 md:px-6 md:pb-10 md:pt-8";
 
   const { send, isConnected } = useSocket((data) => {
     if (data.type === "update") {
@@ -121,39 +122,46 @@ function App() {
 
   if (!joined) {
     return (
-      <div className="app-shell">
-        <div className="orb orb-one" />
-        <div className="orb orb-two" />
+      <div className={shellClasses}>
+        <div className="pointer-events-none absolute -left-28 -top-24 h-72 w-72 animate-pulse rounded-full bg-[radial-gradient(circle_at_30%_30%,#f15bb5,#9b5de5)] blur-lg" />
+        <div className="pointer-events-none absolute -bottom-20 -right-20 h-64 w-64 animate-pulse rounded-full bg-[radial-gradient(circle_at_70%_40%,#00f5d4,#00bbf9)] blur-lg [animation-delay:500ms]" />
         <Lobby onJoin={handleJoin} />
       </div>
     );
   }
 
   return (
-    <div className="app-shell">
-      <div className="orb orb-one" />
-      <div className="orb orb-two" />
-      <header className="app-header">
-        <h1 className="title">4 in a Row</h1>
+    <div className={shellClasses}>
+      <div className="pointer-events-none absolute -left-28 -top-24 h-72 w-72 animate-pulse rounded-full bg-[radial-gradient(circle_at_30%_30%,#f15bb5,#9b5de5)] blur-lg" />
+      <div className="pointer-events-none absolute -bottom-20 -right-20 h-64 w-64 animate-pulse rounded-full bg-[radial-gradient(circle_at_70%_40%,#00f5d4,#00bbf9)] blur-lg [animation-delay:500ms]" />
+
+      <header className="relative z-10 mb-6 text-center">
+        <h1 className="font-[Bungee] text-[clamp(2rem,6vw,3.7rem)] uppercase tracking-[0.06em] text-white [text-shadow:0_6px_0_#ef476f,0_12px_24px_rgba(41,34,88,0.38)]">
+          4 in a Row
+        </h1>
 
         {!isConnected && (
-          <p className="status-pill">Backend is offline. You are playing in local mode.</p>
+          <p className="mx-auto mt-3.5 w-fit rounded-full bg-gradient-to-br from-[#ffd166] to-[#f9c74f] px-4 py-2.5 text-sm font-bold text-[#4f1f00] shadow-[0_10px_30px_rgba(249,199,79,0.35)]">
+            Backend is offline. You are playing in local mode.
+          </p>
         )}
       </header>
 
-      <main className="game-layout">
-        <section className="panel board-panel">
+      <main className="relative z-10 mx-auto grid max-w-[1050px] items-start gap-4 md:gap-6 lg:grid-cols-[1fr_300px]">
+        <section className="rounded-3xl bg-white/60 p-3.5 shadow-[0_20px_45px_rgba(25,20,69,0.22),inset_0_0_0_1px_rgba(255,255,255,0.5)] backdrop-blur md:p-5">
           <Board board={game.board} onMove={handleMove} />
         </section>
 
-        <aside className="panel side-panel">
-          <div className="status-card">
-            <h3 className="status-title">Current Turn</h3>
-            <p className="status-value">Player {game.turn}</p>
+        <aside className="order-first flex flex-col gap-4 rounded-3xl bg-white/60 p-3.5 shadow-[0_20px_45px_rgba(25,20,69,0.22),inset_0_0_0_1px_rgba(255,255,255,0.5)] backdrop-blur md:p-5 lg:order-none">
+          <div className="rounded-2xl bg-gradient-to-br from-[#00f5d4] to-[#00bbf9] p-3.5 text-[#083344] shadow-[0_14px_30px_rgba(0,187,249,0.33)]">
+            <h3 className="m-0 text-[0.82rem] uppercase tracking-[0.08em]">Current Turn</h3>
+            <p className="mt-2 text-[1.4rem] font-extrabold text-[#042636]">Player {game.turn}</p>
           </div>
 
           {game.winner !== 0 && (
-            <div className="winner-banner">Player {game.winner} wins</div>
+            <div className="rounded-2xl bg-gradient-to-br from-[#f15bb5] to-[#fee440] p-3.5 text-center text-[1.08rem] font-extrabold text-[#540b0e] shadow-[0_14px_30px_rgba(241,91,181,0.36)]">
+              Player {game.winner} wins
+            </div>
           )}
 
           <Leaderboard />
